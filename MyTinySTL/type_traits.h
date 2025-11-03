@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_TYPE_TRAITS_H_
+#ifndef MYTINYSTL_TYPE_TRAITS_H_
 #define MYTINYSTL_TYPE_TRAITS_H_
 
 // 这个头文件用于提取类型信息
@@ -38,6 +38,20 @@ struct is_pair : mystl::m_false_type {};
 
 template <class T1, class T2>
 struct is_pair<mystl::pair<T1, T2>> : mystl::m_true_type {};
+
+// is_optional
+template <class T>
+struct is_optional : mystl::m_false_type {};
+
+template <class T>
+struct is_optional<std::optional<T>> : mystl::m_true_type {};
+
+// is_variant
+template <class T>
+struct is_variant : mystl::m_false_type {};
+
+template <class... Types>
+struct is_variant<std::variant<Types...>> : mystl::m_true_type {};
 
 } // namespace mystl
 

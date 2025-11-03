@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_ALGOBASE_H_
+#ifndef MYTINYSTL_ALGOBASE_H_
 #define MYTINYSTL_ALGOBASE_H_
 
 // 这个头文件包含了 mystl 的基本算法
@@ -38,6 +38,24 @@ const T& max(const T& lhs, const T& rhs, Compare comp)
   return comp(lhs, rhs) ? rhs : lhs;
 }
 
+// std::optional 版本
+template <class T>
+std::optional<T> max(const std::optional<T>& lhs, const std::optional<T>& rhs)
+{
+  if (lhs && rhs)
+    return *lhs < *rhs ? rhs : lhs;
+  return lhs ? lhs : rhs;
+}
+
+// std::optional 重载版本使用函数对象 comp 代替比较操作
+template <class T, class Compare>
+std::optional<T> max(const std::optional<T>& lhs, const std::optional<T>& rhs, Compare comp)
+{
+  if (lhs && rhs)
+    return comp(*lhs, *rhs) ? rhs : lhs;
+  return lhs ? lhs : rhs;
+}
+
 /*****************************************************************************************/
 // min 
 // 取二者中的较小值，语义相等时保证返回第一个参数
@@ -53,6 +71,24 @@ template <class T, class Compare>
 const T& min(const T& lhs, const T& rhs, Compare comp)
 {
   return comp(rhs, lhs) ? rhs : lhs;
+}
+
+// std::optional 版本
+template <class T>
+std::optional<T> min(const std::optional<T>& lhs, const std::optional<T>& rhs)
+{
+  if (lhs && rhs)
+    return *rhs < *lhs ? rhs : lhs;
+  return lhs ? lhs : rhs;
+}
+
+// std::optional 重载版本使用函数对象 comp 代替比较操作
+template <class T, class Compare>
+std::optional<T> min(const std::optional<T>& lhs, const std::optional<T>& rhs, Compare comp)
+{
+  if (lhs && rhs)
+    return comp(*rhs, *lhs) ? rhs : lhs;
+  return lhs ? lhs : rhs;
 }
 
 /*****************************************************************************************/
@@ -116,6 +152,20 @@ unchecked_copy(Tp* first, Tp* last, Up* result)
   return result + n;
 }
 
+// 为 std::optional 类型提供特化版本
+template <class Tp, class Up>
+typename std::enable_if<
+  std::is_same<typename std::remove_const<Tp>::type, std::optional<Up>>::value,
+  std::optional<Up>*>::type
+unchecked_copy(Tp* first, Tp* last, std::optional<Up>* result)
+{
+  for (; first != last; ++first, ++result)
+  {
+    *result = *first;
+  }
+  return result;
+}
+
 template <class InputIter, class OutputIter>
 OutputIter copy(InputIter first, InputIter last, OutputIter result)
 {
@@ -171,6 +221,18 @@ unchecked_copy_backward(Tp* first, Tp* last, Up* result)
     result -= n;
     std::memmove(result, first, n * sizeof(Up));
   }
+  return result;
+}
+
+// 为 std::optional 类型提供特化版本
+template <class Tp, class Up>
+typename std::enable_if<
+  std::is_same<typename std::remove_const<Tp>::type, std::optional<Up>>::value,
+  std::optional<Up>*>::type
+unchecked_copy_backward(Tp* first, Tp* last, std::optional<Up>* result)
+{
+  while (first != last)
+    *--result = *--last;
   return result;
 }
 

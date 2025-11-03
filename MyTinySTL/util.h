@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_UTIL_H_
+#ifndef MYTINYSTL_UTIL_H_
 #define MYTINYSTL_UTIL_H_
 
 // 这个文件包含一些通用工具，包括 move, forward, swap 等函数，以及 pair 等 
@@ -16,6 +16,20 @@ template <class T>
 typename std::remove_reference<T>::type&& move(T&& arg) noexcept
 {
   return static_cast<typename std::remove_reference<T>::type&&>(arg);
+}
+
+// std::optional 版本
+template <class T>
+std::optional<T>&& move(std::optional<T>&& arg) noexcept
+{
+  return static_cast<std::optional<T>&&>(arg);
+}
+
+// std::variant 版本
+template <class... Types>
+std::variant<Types...>&& move(std::variant<Types...>&& arg) noexcept
+{
+  return static_cast<std::variant<Types...>&&>(arg);
 }
 
 // forward
@@ -41,6 +55,20 @@ void swap(Tp& lhs, Tp& rhs)
   auto tmp(mystl::move(lhs));
   lhs = mystl::move(rhs);
   rhs = mystl::move(tmp);
+}
+
+// std::optional 版本
+template <class T>
+void swap(std::optional<T>& lhs, std::optional<T>& rhs) noexcept
+{
+  lhs.swap(rhs);
+}
+
+// std::variant 版本
+template <class... Types>
+void swap(std::variant<Types...>& lhs, std::variant<Types...>& rhs) noexcept
+{
+  lhs.swap(rhs);
 }
 
 template <class ForwardIter1, class ForwardIter2>

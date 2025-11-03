@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_ALGO_H_
+#ifndef MYTINYSTL_ALGO_H_
 #define MYTINYSTL_ALGO_H_
 
 #ifdef _MSC_VER
@@ -10,11 +10,15 @@
 
 #include <cstddef>
 #include <ctime>
+#include <optional>
+#include <variant>
+#include <type_traits>
 
 #include "algobase.h"
 #include "memory.h"
 #include "heap_algo.h"
 #include "functional.h"
+#include "type_traits.h"
 
 namespace mystl
 {
@@ -29,6 +33,32 @@ bool all_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
   for (; first != last; ++first)
   {
     if (!unary_pred(*first))
+      return false;
+  }
+  return true;
+}
+
+// 针对 std::optional 的特化版本
+template <class InputIter, class UnaryPredicate,
+          typename = std::enable_if_t<mystl::is_optional<typename std::iterator_traits<InputIter>::value_type>::value>>
+bool all_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
+{
+  for (; first != last; ++first)
+  {
+    if (*first && !unary_pred(**first))
+      return false;
+  }
+  return true;
+}
+
+// 针对 std::variant 的特化版本
+template <class InputIter, class UnaryPredicate,
+          typename = std::enable_if_t<mystl::is_variant<typename std::iterator_traits<InputIter>::value_type>::value>>
+bool all_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
+{
+  for (; first != last; ++first)
+  {
+    if (!std::visit(unary_pred, *first))
       return false;
   }
   return true;
@@ -49,6 +79,32 @@ bool any_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
   return false;
 }
 
+// 针对 std::optional 的特化版本
+template <class InputIter, class UnaryPredicate,
+          typename = std::enable_if_t<mystl::is_optional<typename std::iterator_traits<InputIter>::value_type>::value>>
+bool any_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
+{
+  for (; first != last; ++first)
+  {
+    if (*first && unary_pred(**first))
+      return true;
+  }
+  return false;
+}
+
+// 针对 std::variant 的特化版本
+template <class InputIter, class UnaryPredicate,
+          typename = std::enable_if_t<mystl::is_variant<typename std::iterator_traits<InputIter>::value_type>::value>>
+bool any_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
+{
+  for (; first != last; ++first)
+  {
+    if (std::visit(unary_pred, *first))
+      return true;
+  }
+  return false;
+}
+
 /*****************************************************************************************/
 // none_of
 // 检查[first, last)内是否全部元素都不满足一元操作 unary_pred 为 true 的情况，满足则返回 true
@@ -63,6 +119,34 @@ bool none_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
   }
   return true;
 }
+
+// 针对 std::optional 的特化版本
+template <class InputIter, class UnaryPredicate,
+          typename = std::enable_if_t<mystl::is_optional<typename std::iterator_traits<InputIter>::value_type>::value>>
+bool none_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
+{
+  for (; first != last; ++first)
+  {
+    if (*first && unary_pred(**first))
+      return false;
+  }
+  return true;
+}
+
+// 针对 std::variant 的特化版本
+template <class InputIter, class UnaryPredicate,
+          typename = std::enable_if_t<mystl::is_variant<typename std::iterator_traits<InputIter>::value_type>::value>>
+bool none_of(InputIter first, InputIter last, UnaryPredicate unary_pred)
+{
+  for (; first != last; ++first)
+  {
+    if (std::visit(unary_pred, *first))
+      return false;
+  }
+  return true;
+}
+
+
 
 /*****************************************************************************************/
 // count
