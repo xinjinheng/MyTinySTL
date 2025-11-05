@@ -17,6 +17,7 @@
 //   * insert
 
 #include <initializer_list>
+#include <mutex>
 
 #include "iterator.h"
 #include "memory.h"
@@ -56,8 +57,288 @@ public:
   typedef typename allocator_type::size_type       size_type;
   typedef typename allocator_type::difference_type difference_type;
 
-  typedef value_type*                              iterator;
-  typedef const value_type*                        const_iterator;
+  // 迭代器类
+  class iterator
+  {
+  public:
+    typedef iterator                              self;
+    typedef value_type*                           pointer;
+    typedef value_type&                           reference;
+    typedef ptrdiff_t                             difference_type;
+    typedef std::random_access_iterator_tag       iterator_category;
+
+  private:
+    pointer ptr_;
+
+  public:
+    // 构造函数
+    iterator() noexcept : ptr_(nullptr) {}
+    explicit iterator(pointer p) noexcept : ptr_(p) {}
+
+    // 重载操作符
+    reference operator*() const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      return *ptr_;
+    }
+
+    pointer operator->() const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      return ptr_;
+    }
+
+    self& operator++()
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      ++ptr_;
+      return *this;
+    }
+
+    self operator++(int)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      ++ptr_;
+      return tmp;
+    }
+
+    self& operator--()
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      --ptr_;
+      return *this;
+    }
+
+    self operator--(int)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      --ptr_;
+      return tmp;
+    }
+
+    self& operator+=(difference_type n)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      ptr_ += n;
+      return *this;
+    }
+
+    self operator+(difference_type n) const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      return tmp += n;
+    }
+
+    self& operator-=(difference_type n)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      ptr_ -= n;
+      return *this;
+    }
+
+    self operator-(difference_type n) const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      return tmp -= n;
+    }
+
+    reference operator[](difference_type n) const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      return *(ptr_ + n);
+    }
+
+    // 比较操作符
+    bool operator==(const self& rhs) const noexcept
+    {
+      return ptr_ == rhs.ptr_;
+    }
+
+    bool operator!=(const self& rhs) const noexcept
+    {
+      return !(*this == rhs);
+    }
+
+    bool operator<(const self& rhs) const noexcept
+    {
+      MYSTL_DEBUG(ptr_ != nullptr && rhs.ptr_ != nullptr);
+      return ptr_ < rhs.ptr_;
+    }
+
+    bool operator>(const self& rhs) const noexcept
+    {
+      return rhs < *this;
+    }
+
+    bool operator<=(const self& rhs) const noexcept
+    {
+      return !(rhs < *this);
+    }
+
+    bool operator>=(const self& rhs) const noexcept
+    {
+      return !(*this < rhs);
+    }
+
+    // 友元函数
+    friend difference_type operator-(const self& lhs, const self& rhs) noexcept
+    {
+      MYSTL_DEBUG(lhs.ptr_ != nullptr && rhs.ptr_ != nullptr);
+      return lhs.ptr_ - rhs.ptr_;
+    }
+
+    friend self operator+(difference_type n, const self& rhs) noexcept
+    {
+      MYSTL_DEBUG(rhs.ptr_ != nullptr);
+      return rhs + n;
+    }
+  };
+
+  // 常量迭代器类
+  class const_iterator
+  {
+  public:
+    typedef const_iterator                        self;
+    typedef const value_type*                     pointer;
+    typedef const value_type&                     reference;
+    typedef ptrdiff_t                             difference_type;
+    typedef std::random_access_iterator_tag       iterator_category;
+
+  private:
+    pointer ptr_;
+
+  public:
+    // 构造函数
+    const_iterator() noexcept : ptr_(nullptr) {}
+    explicit const_iterator(pointer p) noexcept : ptr_(p) {}
+    const_iterator(const iterator& it) noexcept : ptr_(it.operator->()) {}
+
+    // 重载操作符
+    reference operator*() const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      return *ptr_;
+    }
+
+    pointer operator->() const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      return ptr_;
+    }
+
+    self& operator++()
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      ++ptr_;
+      return *this;
+    }
+
+    self operator++(int)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      ++ptr_;
+      return tmp;
+    }
+
+    self& operator--()
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      --ptr_;
+      return *this;
+    }
+
+    self operator--(int)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      --ptr_;
+      return tmp;
+    }
+
+    self& operator+=(difference_type n)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      ptr_ += n;
+      return *this;
+    }
+
+    self operator+(difference_type n) const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      return tmp += n;
+    }
+
+    self& operator-=(difference_type n)
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      ptr_ -= n;
+      return *this;
+    }
+
+    self operator-(difference_type n) const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      self tmp = *this;
+      return tmp -= n;
+    }
+
+    reference operator[](difference_type n) const
+    {
+      MYSTL_DEBUG(ptr_ != nullptr);
+      return *(ptr_ + n);
+    }
+
+    // 比较操作符
+    bool operator==(const self& rhs) const noexcept
+    {
+      return ptr_ == rhs.ptr_;
+    }
+
+    bool operator!=(const self& rhs) const noexcept
+    {
+      return !(*this == rhs);
+    }
+
+    bool operator<(const self& rhs) const noexcept
+    {
+      MYSTL_DEBUG(ptr_ != nullptr && rhs.ptr_ != nullptr);
+      return ptr_ < rhs.ptr_;
+    }
+
+    bool operator>(const self& rhs) const noexcept
+    {
+      return rhs < *this;
+    }
+
+    bool operator<=(const self& rhs) const noexcept
+    {
+      return !(rhs < *this);
+    }
+
+    bool operator>=(const self& rhs) const noexcept
+    {
+      return !(*this < rhs);
+    }
+
+    // 友元函数
+    friend difference_type operator-(const self& lhs, const self& rhs) noexcept
+    {
+      MYSTL_DEBUG(lhs.ptr_ != nullptr && rhs.ptr_ != nullptr);
+      return lhs.ptr_ - rhs.ptr_;
+    }
+
+    friend self operator+(difference_type n, const self& rhs) noexcept
+    {
+      MYSTL_DEBUG(rhs.ptr_ != nullptr);
+      return rhs + n;
+    }
+  };
   typedef mystl::reverse_iterator<iterator>        reverse_iterator;
   typedef mystl::reverse_iterator<const_iterator>  const_reverse_iterator;
 
@@ -67,6 +348,7 @@ private:
   iterator begin_;  // 表示目前使用空间的头部
   iterator end_;    // 表示目前使用空间的尾部
   iterator cap_;    // 表示目前储存空间的尾部
+  mutable std::mutex mutex_;  // 用于线程安全的互斥锁
 
 public:
   // 构造、复制、移动、析构函数
@@ -430,6 +712,7 @@ template <class T>
 template <class ...Args>
 void vector<T>::emplace_back(Args&& ...args)
 {
+  std::lock_guard<std::mutex> lock(mutex_);
   if (end_ < cap_)
   {
     data_allocator::construct(mystl::address_of(*end_), mystl::forward<Args>(args)...);
@@ -445,6 +728,7 @@ void vector<T>::emplace_back(Args&& ...args)
 template <class T>
 void vector<T>::push_back(const value_type& value)
 {
+  std::lock_guard<std::mutex> lock(mutex_);
   if (end_ != cap_)
   {
     data_allocator::construct(mystl::address_of(*end_), value);
@@ -460,6 +744,7 @@ void vector<T>::push_back(const value_type& value)
 template <class T>
 void vector<T>::pop_back()
 {
+  std::lock_guard<std::mutex> lock(mutex_);
   MYSTL_DEBUG(!empty());
   data_allocator::destroy(end_ - 1);
   --end_;
@@ -470,6 +755,7 @@ template <class T>
 typename vector<T>::iterator
 vector<T>::insert(const_iterator pos, const value_type& value)
 {
+  std::lock_guard<std::mutex> lock(mutex_);
   MYSTL_DEBUG(pos >= begin() && pos <= end());
   iterator xpos = const_cast<iterator>(pos);
   const size_type n = pos - begin_;
@@ -500,6 +786,7 @@ template <class T>
 typename vector<T>::iterator
 vector<T>::erase(const_iterator pos)
 {
+  std::lock_guard<std::mutex> lock(mutex_);
   MYSTL_DEBUG(pos >= begin() && pos < end());
   iterator xpos = begin_ + (pos - begin());
   mystl::move(xpos + 1, end_, xpos);

@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_HASHTABLE_H_
+#ifndef MYTINYSTL_HASHTABLE_H_
 #define MYTINYSTL_HASHTABLE_H_
 
 // 这个头文件包含了一个模板类 hashtable
@@ -196,8 +196,16 @@ struct ht_iterator :public ht_iterator_base<T, Hash, KeyEqual>
   }
 
   // 重载操作符
-  reference operator*()  const { return node->value; }
-  pointer   operator->() const { return &(operator*()); }
+  reference operator*()  const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return node->value; 
+  }
+  pointer   operator->() const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return &(operator*()); 
+  }
 
   iterator& operator++()
   {
@@ -274,8 +282,16 @@ struct ht_const_iterator :public ht_iterator_base<T, Hash, KeyEqual>
   }
 
   // 重载操作符
-  reference operator*()  const { return node->value; }
-  pointer   operator->() const { return &(operator*()); }
+  reference operator*()  const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return node->value; 
+  }
+  pointer   operator->() const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return &(operator*()); 
+  }
 
   const_iterator& operator++()
   {
@@ -1489,36 +1505,59 @@ template <class T, class Hash, class KeyEqual>
 void hashtable<T, Hash, KeyEqual>::
 replace_bucket(size_type bucket_count)
 {
-  bucket_type bucket(bucket_count);
+  bucket_type new_buckets(bucket_count);
   if (size_ != 0)
   {
-    for (size_type i = 0; i < bucket_size_; ++i)
+    bucket_type tmp_buckets(bucket_count);
+    try
     {
-      for (auto first = buckets_[i]; first; first = first->next)
+      for (size_type i = 0; i < bucket_size_; ++i)
       {
-        auto tmp = create_node(first->value);
-        const auto n = hash(value_traits::get_key(first->value), bucket_count);
-        auto f = bucket[n];
-        bool is_inserted = false;
-        for (auto cur = f; cur; cur = cur->next)
+        for (auto first = buckets_[i]; first; first = first->next)
         {
-          if (is_equal(value_traits::get_key(cur->value), value_traits::get_key(first->value)))
+          auto tmp = create_node(first->value);
+          const auto n = hash(value_traits::get_key(first->value), bucket_count);
+          auto f = tmp_buckets[n];
+          bool is_inserted = false;
+          for (auto cur = f; cur; cur = cur->next)
           {
-            tmp->next = cur->next;
-            cur->next = tmp;
-            is_inserted = true;
-            break;
+            if (is_equal(value_traits::get_key(cur->value), value_traits::get_key(first->value)))
+            {
+              tmp->next = cur->next;
+              cur->next = tmp;
+              is_inserted = true;
+              break;
+            }
+          }
+          if (!is_inserted)
+          {
+            tmp->next = f;
+            tmp_buckets[n] = tmp;
           }
         }
-        if (!is_inserted)
+      }
+      // 如果成功，交换新桶和临时桶
+      new_buckets.swap(tmp_buckets);
+    }
+    catch (...)
+    {
+      // 发生异常，清理临时桶
+      for (size_type i = 0; i < tmp_buckets.size(); ++i)
+      {
+        auto node = tmp_buckets[i];
+        while (node)
         {
-          tmp->next = f;
-          bucket[n] = tmp;
+          auto next = node->next;
+          destroy_node(node);
+          node = next;
         }
       }
+      // 重新抛出异常
+      throw;
     }
   }
-  buckets_.swap(bucket);
+  // 交换旧桶和新桶
+  buckets_.swap(new_buckets);
   bucket_size_ = buckets_.size();
 }
 

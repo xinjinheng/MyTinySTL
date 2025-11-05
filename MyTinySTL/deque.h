@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_DEQUE_H_
+#ifndef MYTINYSTL_DEQUE_H_
 #define MYTINYSTL_DEQUE_H_
 
 // 这个头文件包含了一个模板类 deque
@@ -116,8 +116,16 @@ struct deque_iterator : public iterator<random_access_iterator_tag, T>
   }
 
   // 重载运算符
-  reference operator*()  const { return *cur; }
-  pointer   operator->() const { return cur; }
+  reference operator*()  const 
+  { 
+    MYSTL_DEBUG(cur != nullptr);
+    return *cur; 
+  }
+  pointer   operator->() const 
+  { 
+    MYSTL_DEBUG(cur != nullptr);
+    return cur; 
+  }
 
   difference_type operator-(const self& x) const
   {

@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_LIST_H_
+#ifndef MYTINYSTL_LIST_H_
 #define MYTINYSTL_LIST_H_
 
 // 这个头文件包含了一个模板类 list
@@ -116,8 +116,16 @@ struct list_iterator : public mystl::iterator<mystl::bidirectional_iterator_tag,
     :node_(rhs.node_) {}
 
   // 重载操作符
-  reference operator*()  const { return node_->as_node()->value; }
-  pointer   operator->() const { return &(operator*()); }
+  reference operator*()  const 
+  { 
+    MYSTL_DEBUG(node_ != nullptr);
+    return node_->as_node()->value; 
+  }
+  pointer   operator->() const 
+  { 
+    MYSTL_DEBUG(node_ != nullptr);
+    return &(operator*()); 
+  }
 
   self& operator++()
   {
@@ -171,8 +179,16 @@ struct list_const_iterator : public iterator<bidirectional_iterator_tag, T>
   list_const_iterator(const list_const_iterator& rhs)
     :node_(rhs.node_) {}
 
-  reference operator*()  const { return node_->as_node()->value; }
-  pointer   operator->() const { return &(operator*()); }
+  reference operator*()  const 
+  { 
+    MYSTL_DEBUG(node_ != nullptr);
+    return node_->as_node()->value; 
+  }
+  pointer   operator->() const 
+  { 
+    MYSTL_DEBUG(node_ != nullptr);
+    return &(operator*()); 
+  }
 
   self& operator++()
   {

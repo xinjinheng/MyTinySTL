@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_ALGO_H_
+#ifndef MYTINYSTL_ALGO_H_
 #define MYTINYSTL_ALGO_H_
 
 #ifdef _MSC_VER
@@ -144,14 +144,23 @@ ForwardIter1
 search(ForwardIter1 first1, ForwardIter1 last1,
        ForwardIter2 first2, ForwardIter2 last2)
 {
+  // 检查是否有一个序列为空
+  if (first2 == last2)
+    return first1;
+  if (first1 == last1)
+    return last1;
+
   auto d1 = mystl::distance(first1, last1);
   auto d2 = mystl::distance(first2, last2);
   if (d1 < d2)
     return last1;
+
   auto current1 = first1;
   auto current2 = first2;
   while (current2 != last2)
   {
+    // 确保current1不越界
+    MYSTL_DEBUG(current1 != last1);
     if (*current1 == *current2)
     {
       ++current1;
@@ -324,8 +333,11 @@ find_end_dispatch(ForwardIter1 first1, ForwardIter1 last1,
       else
       {
         result = new_result;
-        first1 = new_result;
-        ++first1;
+        // 确保first1不越界
+        if (++first1 == last1)
+        {
+          return result;
+        }
       }
     }
   }
