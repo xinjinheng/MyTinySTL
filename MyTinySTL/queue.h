@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_QUEUE_H_
+#ifndef MYTINYSTL_QUEUE_H_
 #define MYTINYSTL_QUEUE_H_
 
 // 这个头文件包含了两个模板类 queue 和 priority_queue
@@ -91,7 +91,10 @@ public:
     return *this; 
   }
 
-  ~queue() = default;
+  ~queue() noexcept(std::is_nothrow_destructible<Container>::value)
+  {
+    // 确保底层容器正确析构
+  }
 
   // 访问元素相关操作
   reference       front()       { return c_.front(); }

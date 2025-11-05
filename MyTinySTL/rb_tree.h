@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_RB_TREE_H_
+#ifndef MYTINYSTL_RB_TREE_H_
 #define MYTINYSTL_RB_TREE_H_
 
 // 这个头文件包含一个模板类 rb_tree
@@ -269,8 +269,16 @@ struct rb_tree_iterator :public rb_tree_iterator_base<T>
   rb_tree_iterator(const const_iterator& rhs) { node = rhs.node; }
 
   // 重载操作符
-  reference operator*()  const { return node->get_node_ptr()->value; }
-  pointer   operator->() const { return &(operator*()); }
+  reference operator*()  const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return node->get_node_ptr()->value; 
+  }
+  pointer   operator->() const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return &(operator*()); 
+  }
 
   self& operator++()
   {
@@ -321,8 +329,16 @@ struct rb_tree_const_iterator :public rb_tree_iterator_base<T>
   rb_tree_const_iterator(const const_iterator& rhs) { node = rhs.node; }
 
   // 重载操作符
-  reference operator*()  const { return node->get_node_ptr()->value; }
-  pointer   operator->() const { return &(operator*()); }
+  reference operator*()  const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return node->get_node_ptr()->value; 
+  }
+  pointer   operator->() const 
+  { 
+    MYSTL_DEBUG(node != nullptr);
+    return &(operator*()); 
+  }
 
   self& operator++()
   {

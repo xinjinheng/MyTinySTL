@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_ITERATOR_H_
+#ifndef MYTINYSTL_ITERATOR_H_
 #define MYTINYSTL_ITERATOR_H_
 
 // 这个头文件用于迭代器设计，包含了一些模板结构体与全局函数，
@@ -254,12 +254,14 @@ public:
   // 重载操作符
   reference operator*() const
   { // 实际对应正向迭代器的前一个位置
+    MYSTL_DEBUG(current != iterator_type());
     auto tmp = current;
     return *--tmp;
   }
   pointer operator->() const
-  {
-    return &(operator*());
+  { 
+    MYSTL_DEBUG(current != iterator_type());
+    return &(operator*()); 
   }
 
   // 前进(++)变为后退(--)

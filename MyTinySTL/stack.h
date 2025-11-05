@@ -1,4 +1,4 @@
-﻿#ifndef MYTINYSTL_STACK_H_
+#ifndef MYTINYSTL_STACK_H_
 #define MYTINYSTL_STACK_H_
 
 // 这个头文件包含了一个模板类 stack
@@ -86,7 +86,10 @@ public:
     return *this;
   }
 
-  ~stack() = default;
+  ~stack() noexcept(std::is_nothrow_destructible<Container>::value)
+  {
+    // 确保底层容器正确析构
+  }
 
   // 访问元素相关操作
   reference       top()       { return c_.back(); }
