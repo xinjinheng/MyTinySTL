@@ -1,4 +1,4 @@
-﻿#ifdef _MSC_VER
+#ifdef _MSC_VER
 #define _SCL_SECURE_NO_WARNINGS
 #endif
 
@@ -21,6 +21,7 @@
 #include "unordered_set_test.h"
 #include "string_test.h"
 #include "iterator_test.h"
+#include "test_poly_policy_range.h"
 
 int main()
 {
@@ -46,6 +47,7 @@ int main()
   unordered_set_test::unordered_set_test();
   unordered_set_test::unordered_multiset_test();
   string_test::string_test();
+  mystl::test::run_poly_policy_range_tests();
 
 #if defined(_MSC_VER) && defined(_DEBUG)
   _CrtDumpMemoryLeaks();
